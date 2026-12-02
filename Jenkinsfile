@@ -28,32 +28,39 @@ pipeline {
                 }
             }
 
+            stage('Debug') {
+              steps {
+                bat 'echo IMAGE_NAME=%IMAGE_NAME%'
+                bat 'echo BUILD_NUMBER=%BUILD_NUMBER%'
+              }
+            }
+
         stage('Build') {
             steps {
-                bat 'docker build -t $IMAGE_NAME:${BUILD_NUMBER} .'
-                bat 'docker tag $IMAGE_NAME:${BUILD_NUMBER} $IMAGE_NAME:latest'
-            }
+                   bat 'docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
+                   bat 'docker tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest'
+                 }
         }
 
+        
         stage('Publish') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_TOKEN'
-                    )
-                ]) {
-                    bat '''
-                    set +x
-                    echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
-                    docker push "$IMAGE_NAME:${BUILD_NUMBER}"
-                    docker push "$IMAGE_NAME:latest"
-                    docker logout
-                    '''
-                }
-            }
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-creds',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_TOKEN'
+            )
+        ]) {
+            bat '''
+            echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
+            docker push %IMAGE_NAME%:%BUILD_NUMBER%
+            docker push %IMAGE_NAME%:latest
+            docker logout
+            '''
         }
+    }
+ }
     }
 
     post {
