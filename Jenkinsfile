@@ -1,0 +1,65 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'mulayamitc/auto-web'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                bat 'test -s index.html'
+                bat 'test -s Dockerfile'
+                echo 'Required files are present.'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat 'docker build -t $IMAGE_NAME:${BUILD_NUMBER} .'
+                bat 'docker tag $IMAGE_NAME:${BUILD_NUMBER} $IMAGE_NAME:latest'
+            }
+        }
+
+        stage('Publish') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+                    bat '''
+                    set +x
+                    echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
+                    docker push "$IMAGE_NAME:${BUILD_NUMBER}"
+                    docker push "$IMAGE_NAME:latest"
+                    docker logout
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD pipeline completed successfully.'
+        }
+
+        failure {
+            echo 'Pipeline failed. Review the console output.'
+        }
+
+        always {
+            bat 'docker logout || true'
+        }
+    }
+}
