@@ -14,12 +14,19 @@ pipeline {
         }
 
         stage('Validate') {
-            steps {
-                bat 'test -s index.html'
-                bat 'test -s Dockerfile'
-                echo 'Required files are present.'
+                steps {
+                    script {
+                        if (!fileExists('index.html')) {
+                            error('index.html not found')
+                        }
+
+                        if (!fileExists('Dockerfile')) {
+                            error('Dockerfile not found')
+                        }
+                    }
+                    echo 'Required files are present.'
+                }
             }
-        }
 
         stage('Build') {
             steps {
