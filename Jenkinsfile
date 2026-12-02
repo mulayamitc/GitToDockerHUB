@@ -23,7 +23,7 @@ pipeline {
                         if (!fileExists('Dockerfile')) {
                             error('Dockerfile not found')
                         }
-                    }
+                      }
                     echo 'Required files are present.'
                 }
             }
