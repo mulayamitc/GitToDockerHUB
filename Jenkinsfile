@@ -9,6 +9,7 @@ pipeline {
 
         stage('Docker Version....') {
             steps {
+                echo 'Checking docker version...'
                 bat 'docker --version'
             }
         }
