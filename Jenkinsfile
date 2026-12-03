@@ -6,14 +6,12 @@ pipeline {
     }
 
     stages {
-
         stage('Java Version....') {
             steps {
-                echo 'Checking java version...'
+                echo 'Checking java version for confirmation...'
                 bat 'java --version'
             }
         }
-
         stage('Docker Version....') {
             steps {
                 echo 'Checking docker version...'
